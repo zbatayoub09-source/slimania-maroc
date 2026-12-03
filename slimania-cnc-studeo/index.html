@@ -5,32 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slimania CNC Studio | DoorCNC</title>
 <style>
-:root{--bg:#171a20;--panel:#222731;--line:#343b48;--txt:#edf1f7;--muted:#9ba7b8;--accent:#d5a64a;--blue:#438bd8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Arial,sans-serif;height:100vh;overflow:hidden}
-header{height:54px;background:#101318;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
-.logo{font-weight:800;letter-spacing:.5px}.logo span{color:var(--accent)}.sub{color:var(--muted);font-size:12px}
-button,.filebtn{background:#303846;color:var(--txt);border:1px solid #465164;border-radius:6px;padding:8px 11px;cursor:pointer;font-weight:600}
-button:hover,.filebtn:hover{border-color:var(--accent);color:#fff}button.primary{background:#9a7028;border-color:#c99b42}
+:root{--bg:#171b22;--panel:#242a34;--line:#394352;--txt:#edf2f8;--muted:#9ba8b9;--accent:#d5a64a;--blue:#438bd8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px "Segoe UI",Arial,sans-serif;height:100vh;overflow:hidden}
+header{height:48px;background:#10141a;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.logo{font-weight:800;letter-spacing:.7px;font-size:15px}.logo span{color:var(--accent)}.sub{color:var(--muted);font-size:11px}
+button,.filebtn{background:#303947;color:var(--txt);border:1px solid #465365;border-radius:4px;padding:7px 10px;cursor:pointer;font-weight:600;transition:.12s}
+button:hover,.filebtn:hover{border-color:var(--accent);color:#fff;background:#394555}button.primary{background:#8e6726;border-color:#c99b42;color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
-.app{height:calc(100vh - 54px);display:grid;grid-template-columns:220px 1fr 240px}
-aside{background:var(--panel);padding:13px;border-right:1px solid var(--line);overflow:auto}aside.right{border-right:0;border-left:1px solid var(--line)}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:8px 0 12px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tools button{font-size:12px;padding:10px 5px}
-.group{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
-label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
-input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radius:5px;padding:8px;color:var(--txt)}
-.small{font-size:11px;color:var(--muted);line-height:1.5}.workspace{position:relative;min-width:0;display:flex;flex-direction:column}
-.toolbar{height:48px;background:#1c212a;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 12px;flex-wrap:wrap}
-.toolbar button{padding:6px 9px;font-size:12px}.stage{flex:1;min-height:0;position:relative;background-color:#11151b;background-image:linear-gradient(#242b35 1px,transparent 1px),linear-gradient(90deg,#242b35 1px,transparent 1px);background-size:25px 25px}
+.app{height:calc(100vh - 48px);display:grid;grid-template-columns:205px minmax(300px,1fr) 220px}
+aside{background:var(--panel);padding:11px;border-right:1px solid var(--line);overflow:auto}aside.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#c0cad7;margin:5px 0 10px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:11px;padding:9px 4px}
+.group{border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:12px}
+label{display:block;color:var(--muted);font-size:11px;margin:8px 0 4px}
+input,select{width:100%;background:#171c24;border:1px solid #424d5d;border-radius:4px;padding:7px;color:var(--txt);font-size:12px}
+.small{font-size:10px;color:var(--muted);line-height:1.5}.workspace{position:relative;min-width:0;display:flex;flex-direction:column;background:#171b22}
+.toolbar{min-height:44px;background:#202630;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:5px;padding:5px 9px;flex-wrap:wrap}
+.toolbar button{padding:6px 8px;font-size:11px}.stage{flex:1;min-height:0;position:relative;background-color:#171c24;background-image:linear-gradient(#2a3340 1px,transparent 1px),linear-gradient(90deg,#2a3340 1px,transparent 1px);background-size:20px 20px;box-shadow:inset 0 0 35px #080b1080}
 #drawing{width:100%;height:100%;display:block;touch-action:none}
-.status{height:28px;background:#101318;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--muted);font-size:11px}
-.filebtn input{display:none}.prop-row{display:flex;gap:6px}.prop-row>*{flex:1}.hint{padding:10px;background:#171c24;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:11px;line-height:1.5}
+.status{height:25px;background:#10141a;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:var(--muted);font-size:10px}
+.filebtn{display:block;text-align:center;margin:6px 0}.filebtn input{display:none}.prop-row{display:flex;gap:6px}.prop-row>*{flex:1}.hint{padding:9px;background:#1a2029;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:10px;line-height:1.5}
 #selectionBox{fill:#438bd8;fill-opacity:.08;stroke:#438bd8;stroke-dasharray:5 4}
-@media(max-width:850px){.app{grid-template-columns:160px 1fr}.right{display:none}aside{padding:8px}.tools{grid-template-columns:1fr}.toolbar{height:auto;min-height:45px}}
-</style>
+.toolbar button{white-space:nowrap}
+@media(max-width:900px){.app{grid-template-columns:165px 1fr}.right{display:none}aside{padding:8px}.tools{grid-template-columns:1fr 1fr}.toolbar{height:auto;min-height:45px}}
+@media(max-width:600px){.app{grid-template-columns:1fr}.app>aside{display:none}.sub{display:none}.toolbar{gap:3px}.toolbar button{font-size:10px;padding:6px}}</style>
 </head>
 <body>
-<header><div class="logo">SLIMANIA <span>CNC</span> STUDIO</div><div class="sub">DoorCNC • DXF workspace</div><div style="margin-left:auto" class="sub">Aspire-style 2D design tools</div></header>
+<header><div class="logo">SLIMANIA <span>CNC</span> STUDIO</div><div class="sub">DoorCNC • DXF workspace</div><div style="margin-left:auto" class="sub">Aspire-inspired • 2D / Trace / 3D</div></header>
 <div class="app">
 <aside>
 <div class="group"><h3>File</h3>
@@ -39,13 +40,13 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 <label class="filebtn">Open SVG <input id="svgFile" type="file" accept=".svg,image/svg+xml"></label>
 <button id="newBtn" style="width:100%;margin-top:7px">New drawing</button>
 </div>
-<div class="group"><h3>2D drawing</h3><div class="small">Choose Line, Rectangle, Circle or Polygon in the top toolbar, then draw directly on the workspace.</div></div>
-<div class="group"><h3>3D relief</h3>
+<div class="group"><h3>Drawing tools</h3><div class="small">Use the top drawing toolbar, then draw directly on the work area.</div></div>
+<div class="group"><h3>3D model</h3>
 <label>Extrusion height (mm)</label><input id="depth3d" type="number" value="18" min="0.1" step="0.5">
 <div class="tools"><button id="addBox3d">Add box</button><button id="addCylinder3d">Add cylinder</button></div>
 <label>Primitive size (mm)</label><input id="primitiveSize" type="number" value="100" min="1">
 <div class="small">3D preview is for visualization and STL export. DXF export remains 2D.</div></div>
-<div class="group"><h3>Transform</h3>
+<div class="group"><h3>Transform selected</h3>
 <div class="tools">
 <button data-action="rotateL">↶ Rotate -90°</button><button data-action="rotateR">↷ Rotate +90°</button>
 <button data-action="mirrorX">Mirror X</button><button data-action="mirrorY">Mirror Y</button>
@@ -53,7 +54,7 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 </div>
 <label>Rotation angle (degrees)</label><div class="prop-row"><input id="angle" type="number" value="15"><button id="rotateCustom">Rotate</button></div>
 </div>
-<div class="group"><h3>Trace settings</h3>
+<div class="group"><h3>Image to vectors · Trace</h3>
 <label>Color detail</label><select id="traceDetail"><option value="2">Low - cleaner</option><option value="4" selected>Medium</option><option value="8">High - detailed</option></select>
 <label>Threshold</label><input id="threshold" type="range" min="0" max="255" value="150">
 <button id="runTrace" class="primary" style="width:100%;margin-top:8px" disabled>Trace image to vectors</button>
@@ -66,17 +67,17 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 <button id="deleteBtn">Delete selected</button><button id="centerSel">Center selection</button><button id="exportBtn" class="primary">Export DXF</button>
 </div>
 <div class="stage"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000"><g id="objects"></g><g id="draft"></g></svg><div id="threePanel" style="display:none;position:absolute;inset:0;background:#11151b"><div id="threeCanvas" style="position:absolute;inset:0"></div><div style="position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap"><button id="back2d">Back to 2D</button><button id="make3d" class="primary">Build 3D from 2D</button><button id="stlExport">Export STL</button></div></div></div>
-<div class="status"><span id="status">Ready • Open a DXF or trace an image</span><span id="coords">X: 0  Y: 0</span></div>
+<div class="status"><span id="status">Ready • Open a DXF, draw vectors or trace an image</span><span id="coords">X: 0  Y: 0</span></div>
 </main>
 <aside class="right">
-<div class="group"><h3>Job setup</h3>
+<div class="group"><h3>Material / Job setup</h3>
 <label>Width (mm)</label><input id="jobW" type="number" value="1000">
 <label>Height (mm)</label><input id="jobH" type="number" value="2000">
 <label>Origin</label><select id="origin"><option value="center">Center</option><option value="bottomleft">Bottom left</option><option value="topleft">Top left</option></select>
 <button id="applyJob" style="width:100%;margin-top:8px">Apply job size</button>
 </div>
 <div class="group"><h3>3D settings</h3><label>Relief height (mm)</label><input id="reliefHeight" type="number" value="18" min="0.1" step="0.5"><div class="small">Closed polylines and circles can be extruded into 3D solids.</div></div>
-<div class="group"><h3>Selection</h3><div id="selectionInfo" class="small">Nothing selected</div>
+<div class="group"><h3>Selected vectors</h3><div id="selectionInfo" class="small">Nothing selected</div>
 <label>Scale (%)</label><div class="prop-row"><input id="scaleVal" type="number" value="100"><button id="scaleBtn">Apply</button></div>
 </div>
 <div class="group"><h3>Layers</h3><div id="layers" class="small">Layer 0 · Geometry</div></div>
@@ -113,7 +114,7 @@ function zoom(f){let cx=view.x+view.w/2,cy=view.y+view.h/2;view.w*=f;view.h*=f;v
 $('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);$('fitTop').onclick=fit;
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.9:1.1)},{passive:false});
 function svgPoint(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]}
-function setTool(t){tool=t;document.querySelectorAll('#selectTool,#drawLine,#drawRect,#drawCircle,#drawPoly').forEach(b=>b.classList.remove('primary'));let ids={select:'selectTool',line:'drawLine',rect:'drawRect',circle:'drawCircle',poly:'drawPoly'};$(ids[t]).classList.add('primary');setStatus('Tool: '+t+' • click and drag to draw')}
+function setTool(t){tool=t;document.querySelectorAll('#selectTool,#drawLine,#drawRect,#drawCircle,#drawPoly').forEach(b=>b.classList.remove('primary'));let ids={select:'selectTool',line:'drawLine',rect:'drawRect',circle:'drawCircle',poly:'drawPoly'};$(ids[t]).classList.add('primary');setStatus('Tool: '+t+' • click and drag in the workspace')}
 ['selectTool','drawLine','drawRect','drawCircle','drawPoly'].forEach((id,i)=>$(id).onclick=()=>setTool(['select','line','rect','circle','poly'][i]));
 svg.addEventListener('pointerdown',e=>{if(tool==='select'||e.target.dataset.id)return;let p=svgPoint(e);draftStart=p;svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointerup',e=>{if(!draftStart||tool==='select')return;let p=svgPoint(e),a=draftStart;draftStart=null;let x1=a[0],y1=a[1],x2=p[0],y2=p[1];if(tool==='line')add({type:'line',points:[[x1,y1],[x2,y2]]});if(tool==='rect')add({type:'poly',closed:true,points:[[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]]});if(tool==='circle')add({type:'circle',x:x1,y:y1,r:Math.hypot(x2-x1,y2-y1)});if(tool==='poly')add({type:'poly',closed:true,points:[[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]]});render();setStatus('New '+tool+' created')});
@@ -135,7 +136,7 @@ $('make3d').onclick=build3d;
 $('addBox3d').onclick=()=>{init3d();let n=+$('primitiveSize').value||100,h=+$('depth3d').value||18,g=new THREE.BoxGeometry(n,n,h),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x438bd8,metalness:.2,roughness:.6}));scene3d.add(m);meshes3d.push(m);$('threePanel').style.display='block';$('drawing').style.display='none';setStatus('3D box added • export as STL')};
 $('addCylinder3d').onclick=()=>{init3d();let n=+$('primitiveSize').value||100,h=+$('depth3d').value||18,g=new THREE.CylinderGeometry(n/2,n/2,h,64),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x438bd8,metalness:.2,roughness:.6}));scene3d.add(m);meshes3d.push(m);$('threePanel').style.display='block';$('drawing').style.display='none';setStatus('3D cylinder added • export as STL')};
 $('stlExport').onclick=()=>{if(!meshes3d.length){setStatus('Build or add a 3D solid first');return}if(!THREE.STLExporter){setStatus('STL exporter unavailable');return}let group=new THREE.Group();meshes3d.forEach(m=>group.add(m.clone()));let exporter=new THREE.STLExporter(),data=exporter.parse(group,{binary:true}),blob=new Blob([data],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slimania-cnc-relief.stl';a.click();URL.revokeObjectURL(a.href);setStatus('STL exported. Import into Aspire 3D machining')}
-window.addEventListener('resize',resize3d);
+window.addEventListener('resize',resize3d);\ndocument.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))$('deleteBtn').click();if(e.key==='Escape'){draftStart=null;$('draft').innerHTML='';setTool('select')}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();selected=new Set(items.map(o=>o.id));render()}});
 $('exportBtn').onclick=exportDxf;
 </script>
 </body></html>
