@@ -39,6 +39,12 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 <label class="filebtn">Open SVG <input id="svgFile" type="file" accept=".svg,image/svg+xml"></label>
 <button id="newBtn" style="width:100%;margin-top:7px">New drawing</button>
 </div>
+<div class="group"><h3>2D drawing</h3><div class="small">Choose Line, Rectangle, Circle or Polygon in the top toolbar, then draw directly on the workspace.</div></div>
+<div class="group"><h3>3D relief</h3>
+<label>Extrusion height (mm)</label><input id="depth3d" type="number" value="18" min="0.1" step="0.5">
+<div class="tools"><button id="addBox3d">Add box</button><button id="addCylinder3d">Add cylinder</button></div>
+<label>Primitive size (mm)</label><input id="primitiveSize" type="number" value="100" min="1">
+<div class="small">3D preview is for visualization and STL export. DXF export remains 2D.</div></div>
 <div class="group"><h3>Transform</h3>
 <div class="tools">
 <button data-action="rotateL">↶ Rotate -90°</button><button data-action="rotateR">↷ Rotate +90°</button>
@@ -56,10 +62,10 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 </aside>
 <main class="workspace">
 <div class="toolbar">
-<button id="selectTool" class="primary">Select</button><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="fitTop">Fit</button>
+<button id="selectTool" class="primary">Select</button><button id="drawLine">Line</button><button id="drawRect">Rectangle</button><button id="drawCircle">Circle</button><button id="drawPoly">Polygon</button><button id="show3d">3D View</button><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="fitTop">Fit</button>
 <button id="deleteBtn">Delete selected</button><button id="centerSel">Center selection</button><button id="exportBtn" class="primary">Export DXF</button>
 </div>
-<div class="stage"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000"><g id="objects"></g></svg></div>
+<div class="stage"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000"><g id="objects"></g><g id="draft"></g></svg><div id="threePanel" style="display:none;position:absolute;inset:0;background:#11151b"><div id="threeCanvas" style="position:absolute;inset:0"></div><div style="position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap"><button id="back2d">Back to 2D</button><button id="make3d" class="primary">Build 3D from 2D</button><button id="stlExport">Export STL</button></div></div></div>
 <div class="status"><span id="status">Ready • Open a DXF or trace an image</span><span id="coords">X: 0  Y: 0</span></div>
 </main>
 <aside class="right">
@@ -69,6 +75,7 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 <label>Origin</label><select id="origin"><option value="center">Center</option><option value="bottomleft">Bottom left</option><option value="topleft">Top left</option></select>
 <button id="applyJob" style="width:100%;margin-top:8px">Apply job size</button>
 </div>
+<div class="group"><h3>3D settings</h3><label>Relief height (mm)</label><input id="reliefHeight" type="number" value="18" min="0.1" step="0.5"><div class="small">Closed polylines and circles can be extruded into 3D solids.</div></div>
 <div class="group"><h3>Selection</h3><div id="selectionInfo" class="small">Nothing selected</div>
 <label>Scale (%)</label><div class="prop-row"><input id="scaleVal" type="number" value="100"><button id="scaleBtn">Apply</button></div>
 </div>
@@ -78,9 +85,11 @@ input,select{width:100%;background:#151920;border:1px solid #424b5b;border-radiu
 </div>
 <script src="https://cdn.jsdelivr.net/npm/dxf-parser@1.1.2/dist/dxf-parser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
 <script>
 const svg=document.getElementById('drawing'), layer=document.getElementById('objects');
-let items=[],selected=new Set(),image=null,view={x:-500,y:-500,w:1000,h:1000},drag=null;
+let items=[],selected=new Set(),image=null,view={x:-500,y:-500,w:1000,h:1000},drag=null,tool='select',draftStart=null,scene3d=null,renderer3d=null,camera3d=null,meshes3d=[];
 const $=id=>document.getElementById(id),setStatus=t=>$('status').textContent=t;
 function add(item){items.push({...item,id:crypto.randomUUID()});}
 function clear(){items=[];selected.clear();render();setStatus('New drawing');}
@@ -103,12 +112,30 @@ $('applyJob').onclick=()=>{let w=+$('jobW').value,h=+$('jobH').value;view={x:-w/
 function zoom(f){let cx=view.x+view.w/2,cy=view.y+view.h/2;view.w*=f;view.h*=f;view.x=cx-view.w/2;view.y=cy-view.h/2;svg.setAttribute('viewBox',Object.values(view).join(' '))}
 $('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);$('fitTop').onclick=fit;$('fit').onclick=fit;
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.9:1.1)},{passive:false});
-svg.addEventListener('click',e=>{if(e.target.dataset.id){let id=e.target.dataset.id;if(!e.shiftKey)selected.clear();selected.has(id)?selected.delete(id):selected.add(id);render()}else if(!e.shiftKey){selected.clear();render()}});
-svg.addEventListener('pointermove',e=>{let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());$('coords').textContent='X: '+p.x.toFixed(1)+'  Y: '+(-p.y).toFixed(1)});
+function svgPoint(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]}
+function setTool(t){tool=t;document.querySelectorAll('#selectTool,#drawLine,#drawRect,#drawCircle,#drawPoly').forEach(b=>b.classList.remove('primary'));let ids={select:'selectTool',line:'drawLine',rect:'drawRect',circle:'drawCircle',poly:'drawPoly'};$(ids[t]).classList.add('primary');setStatus('Tool: '+t+' • click and drag to draw')}
+['selectTool','drawLine','drawRect','drawCircle','drawPoly'].forEach((id,i)=>$(id).onclick=()=>setTool(['select','line','rect','circle','poly'][i]));
+svg.addEventListener('pointerdown',e=>{if(tool==='select'||e.target.dataset.id)return;let p=svgPoint(e);draftStart=p;svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointerup',e=>{if(!draftStart||tool==='select')return;let p=svgPoint(e),a=draftStart;draftStart=null;let x1=a[0],y1=a[1],x2=p[0],y2=p[1];if(tool==='line')add({type:'line',points:[[x1,y1],[x2,y2]]});if(tool==='rect')add({type:'poly',closed:true,points:[[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]]});if(tool==='circle')add({type:'circle',x:x1,y:y1,r:Math.hypot(x2-x1,y2-y1)});if(tool==='poly')add({type:'poly',closed:true,points:[[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]]});render();setStatus('New '+tool+' created')});
+svg.addEventListener('click',e=>{if(tool!=='select')return;if(e.target.dataset.id){let id=e.target.dataset.id;if(!e.shiftKey)selected.clear();selected.has(id)?selected.delete(id):selected.add(id);render()}else if(!e.shiftKey){selected.clear();render()}});
+svg.addEventListener('pointermove',e=>{let p=svgPoint(e);$('coords').textContent='X: '+p[0].toFixed(1)+'  Y: '+(-p[1]).toFixed(1);if(draftStart&&tool!=='select'){let a=draftStart,d=$('draft');d.innerHTML='';let el=document.createElementNS(svg.namespaceURI,tool==='circle'?'circle':'polyline');if(tool==='circle'){el.setAttribute('cx',a[0]);el.setAttribute('cy',a[1]);el.setAttribute('r',Math.hypot(p[0]-a[0],p[1]-a[1]));}else{let pts=tool==='line'?[a,p]:[[a[0],a[1]],[p[0],a[1]],p,[a[0],p[1]],a];el.setAttribute('points',pts.map(v=>v.join(',')).join(' '));}el.setAttribute('fill','none');el.setAttribute('stroke','#d5a64a');el.setAttribute('stroke-dasharray','5 3');d.appendChild(el)}});
 $('imgFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;image=new Image();image.onload=()=>{$('runTrace').disabled=false;setStatus('Image loaded: '+image.width+' × '+image.height)};image.src=URL.createObjectURL(f)};
 $('runTrace').onclick=()=>{if(!image||!window.ImageTracer){setStatus('Trace library unavailable');return}let c=document.createElement('canvas');c.width=image.width;c.height=image.height;let ctx=c.getContext('2d');ctx.drawImage(image,0,0);let data=ctx.getImageData(0,0,c.width,c.height);try{let traced=ImageTracer.imagedataToSVG(data,{ltres:+$('traceDetail').value,qtres:+$('traceDetail').value,numberofcolors:2,strokewidth:0,viewbox:true});let doc=new DOMParser().parseFromString(traced,'image/svg+xml');let paths=[...doc.querySelectorAll('path')];let count=0;paths.forEach(path=>{let d=path.getAttribute('d');if(!d)return;let pts=[];try{let temp=document.createElementNS(svg.namespaceURI,'path');temp.setAttribute('d',d);let len=temp.getTotalLength(),steps=Math.max(8,Math.ceil(len/3));for(let i=0;i<=steps;i++){let p=temp.getPointAtLength(len*i/steps);pts.push([p.x-image.width/2,-(p.y-image.height/2)])}if(pts.length>1){add({type:'poly',points:pts,closed:true});count++}}catch(_){}});render();fit();setStatus('Trace complete: '+count+' vector paths (polylines)')}catch(err){setStatus('Trace failed: '+err.message)}};
 $('svgFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let doc=new DOMParser().parseFromString(await f.text(),'image/svg+xml');items=[];doc.querySelectorAll('path,polyline,polygon,line,circle').forEach(el=>{try{if(el.tagName==='circle')add({type:'circle',x:+el.getAttribute('cx'),y:-(+el.getAttribute('cy')),r:+el.getAttribute('r')});else{let pts=[];if(el.tagName==='line')pts=[[+el.getAttribute('x1'),-(+el.getAttribute('y1'))],[+el.getAttribute('x2'),-(+el.getAttribute('y2'))]];else if(el.tagName==='polyline'||el.tagName==='polygon')pts=el.getAttribute('points').trim().split(/[ ,]+/).map(Number).reduce((a,v,i,arr)=>i%2===0?(a.push([v,-arr[i+1]]),a):a,[]);else{let d=el.getAttribute('d'),tmp=document.createElementNS(svg.namespaceURI,'path');tmp.setAttribute('d',d);let len=tmp.getTotalLength();for(let i=0;i<=Math.max(20,Math.ceil(len/3));i++){let p=tmp.getPointAtLength(len*i/Math.max(20,Math.ceil(len/3)));pts.push([p.x,-p.y])}}if(pts.length>1)add({type:'poly',points:pts,closed:el.tagName==='polygon'})}}catch(_){}});render();fit();setStatus('SVG imported: '+items.length+' paths')};
 function exportDxf(){let out=['0','SECTION','2','HEADER','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES'];items.forEach(o=>{if(o.type==='circle'){out.push('0','CIRCLE','8','0','10',o.x,'20',-o.y,'30','0','40',o.r)}else if(o.type==='line'){o.points.slice(1).forEach((p,i)=>{let a=o.points[i];out.push('0','LINE','8','0','10',a[0],'20',-a[1],'30','0','11',p[0],'21',-p[1],'31','0')})}else if(o.type==='poly'){out.push('0','LWPOLYLINE','8','0','90',o.points.length,'70',o.closed?'1':'0');o.points.forEach(p=>out.push('10',p[0],'20',-p[1]))}else if(o.type==='arc'){out.push('0','ARC','8','0','10',o.x,'20',-o.y,'30','0','40',o.r,'50',(-o.end+360)%360,'51',(-o.start+360)%360)}});out.push('0','ENDSEC','0','EOF');let blob=new Blob([out.join('\n')],{type:'application/dxf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slimania-cnc-design.dxf';a.click();URL.revokeObjectURL(a.href);setStatus('DXF exported for Aspire')}
+
+function init3d(){if(scene3d)return;let host=$('threeCanvas');scene3d=new THREE.Scene();scene3d.background=new THREE.Color(0x11151b);camera3d=new THREE.PerspectiveCamera(45,1,.1,100000);camera3d.position.set(1400,1200,1600);camera3d.lookAt(0,0,0);renderer3d=new THREE.WebGLRenderer({antialias:true});renderer3d.setPixelRatio(devicePixelRatio);host.appendChild(renderer3d.domElement);scene3d.add(new THREE.AmbientLight(0xffffff,.65));let light=new THREE.DirectionalLight(0xffffff,.9);light.position.set(500,1000,700);scene3d.add(light);scene3d.add(new THREE.GridHelper(2000,40,0x596273,0x303846));function loop(){requestAnimationFrame(loop);renderer3d.render(scene3d,camera3d)}loop();resize3d()}
+function resize3d(){if(!renderer3d)return;let w=$('threeCanvas').clientWidth,h=$('threeCanvas').clientHeight;renderer3d.setSize(w,h);camera3d.aspect=w/h;camera3d.updateProjectionMatrix()}
+function clear3d(){meshes3d.forEach(m=>{scene3d.remove(m);m.geometry.dispose()});meshes3d=[]}
+function shapeFromItem(o){if(o.type==='circle'){let sh=new THREE.Shape();sh.absarc(o.x,-o.y,o.r,0,Math.PI*2,false);return sh}if(o.type==='poly'&&o.closed&&o.points.length>=4){let sh=new THREE.Shape();sh.moveTo(o.points[0][0],-o.points[0][1]);o.points.slice(1).forEach(p=>sh.lineTo(p[0],-p[1]));sh.closePath();return sh}return null}
+function build3d(){if(!window.THREE){setStatus('3D library unavailable. Check internet.');return}init3d();clear3d();let depth=Math.max(.1,+$('depth3d').value||18),list=selected.size?selectedItems():items,count=0;list.forEach(o=>{let sh=shapeFromItem(o);if(!sh)return;let geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false,curveSegments:32});geo.computeVertexNormals();let mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xb98a3b,metalness:.25,roughness:.55,side:THREE.DoubleSide}));mesh.position.z=0;scene3d.add(mesh);meshes3d.push(mesh);count++});if(!count){setStatus('No closed shapes to extrude. Draw a closed rectangle/circle or trace a closed contour.');return}let b=bounds(list);camera3d.position.set(b.w*1.4+300,b.h*1.3+300,Math.max(b.w,b.h)*1.8+400);camera3d.lookAt(b.x+b.w/2,-(b.y+b.h/2),depth/2);resize3d();setStatus('3D relief built: '+count+' solid(s), depth '+depth+' mm')}
+$('show3d').onclick=()=>{$('threePanel').style.display='block';$('drawing').style.display='none';init3d();build3d()};
+$('back2d').onclick=()=>{$('threePanel').style.display='none';$('drawing').style.display='block'};
+$('make3d').onclick=build3d;
+$('addBox3d').onclick=()=>{init3d();let n=+$('primitiveSize').value||100,h=+$('depth3d').value||18,g=new THREE.BoxGeometry(n,n,h),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x438bd8,metalness:.2,roughness:.6}));scene3d.add(m);meshes3d.push(m);$('threePanel').style.display='block';$('drawing').style.display='none';setStatus('3D box added • export as STL')};
+$('addCylinder3d').onclick=()=>{init3d();let n=+$('primitiveSize').value||100,h=+$('depth3d').value||18,g=new THREE.CylinderGeometry(n/2,n/2,h,64),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x438bd8,metalness:.2,roughness:.6}));scene3d.add(m);meshes3d.push(m);$('threePanel').style.display='block';$('drawing').style.display='none';setStatus('3D cylinder added • export as STL')};
+$('stlExport').onclick=()=>{if(!meshes3d.length){setStatus('Build or add a 3D solid first');return}if(!THREE.STLExporter){setStatus('STL exporter unavailable');return}let group=new THREE.Group();meshes3d.forEach(m=>group.add(m.clone()));let exporter=new THREE.STLExporter(),data=exporter.parse(group,{binary:true}),blob=new Blob([data],{type:'model/stl'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slimania-cnc-relief.stl';a.click();URL.revokeObjectURL(a.href);setStatus('STL exported. Import into Aspire 3D machining')}
+window.addEventListener('resize',resize3d);
 $('exportBtn').onclick=exportDxf;
 </script>
 </body></html>
