@@ -110,7 +110,7 @@ $('centerSel').onclick=()=>{center(selectedItems());setStatus('Selection centere
 $('scaleBtn').onclick=()=>{let list=selectedItems();if(!list.length)return;let b=bounds(list),cx=b.x+b.w/2,cy=b.y+b.h/2,s=+$('scaleVal').value/100;list.forEach(o=>{if(o.type==='circle'||o.type==='arc'){o.x=cx+(o.x-cx)*s;o.y=cy+(o.y-cy)*s;o.r*=s}else o.points=o.points.map(p=>[cx+(p[0]-cx)*s,cy+(p[1]-cy)*s])});render()};
 $('applyJob').onclick=()=>{let w=+$('jobW').value,h=+$('jobH').value;view={x:-w/2,y:-h/2,w,h};svg.setAttribute('viewBox',Object.values(view).join(' '));setStatus('Job area: '+w+' × '+h+' mm')};
 function zoom(f){let cx=view.x+view.w/2,cy=view.y+view.h/2;view.w*=f;view.h*=f;view.x=cx-view.w/2;view.y=cy-view.h/2;svg.setAttribute('viewBox',Object.values(view).join(' '))}
-$('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);$('fitTop').onclick=fit;$('fit').onclick=fit;
+$('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);$('fitTop').onclick=fit;
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.9:1.1)},{passive:false});
 function svgPoint(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]}
 function setTool(t){tool=t;document.querySelectorAll('#selectTool,#drawLine,#drawRect,#drawCircle,#drawPoly').forEach(b=>b.classList.remove('primary'));let ids={select:'selectTool',line:'drawLine',rect:'drawRect',circle:'drawCircle',poly:'drawPoly'};$(ids[t]).classList.add('primary');setStatus('Tool: '+t+' • click and drag to draw')}
